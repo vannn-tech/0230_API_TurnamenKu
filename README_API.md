@@ -96,10 +96,10 @@ tests/      api.test.js
 
 | Pertemuan | Pekerjaan | Commit |
 |---|---|---|
-| 9 | Setup project, skema database, koneksi MySQL | (isi hash) |
-| 10 | Autentikasi: register, login, JWT, refresh token, logout | (isi hash) |
-| 11 | CRUDS turnamen dengan hak akses pemilik | (isi hash) |
-| 12 | CRUDS tim dan pemain, uji integrasi otomatis | (isi hash) |
+| 9 | Setup project, skema database, koneksi MySQL | 6b0da84, 8de9d35, e15c1b8 |
+| 10 | Autentikasi: register, login, JWT, refresh token, logout | ed61a80, 3d90115, 955dcd5 |
+| 11 | CRUDS turnamen dengan hak akses pemilik | bb7031d, 161be83 |
+| 12 | CRUDS tim dan pemain, uji integrasi otomatis | 8dbfc9e, 264a12f, 7d323c2, 1505422 |
 | 13 | Pertandingan dan input skor | belum |
 | 14 | Klasemen otomatis dan pengumuman | belum |
 | 15 | Perapian dan data uji | belum |
