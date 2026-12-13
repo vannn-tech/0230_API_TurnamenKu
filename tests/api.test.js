@@ -134,6 +134,92 @@ test('tim dan pemain', async () => {
   assert.equal(r.status, 200);
 });
 
+test('pertandingan dan skor', async () => {
+  const t = ctx.panitia.access_token;
+  const mkTim = async (nama, singkatan, turnamenId = ctx.turnamenId) =>
+    (await call('POST', `/api/turnamen/${turnamenId}/tim`, {
+      token: t, body: { nama, singkatan, asal_instansi: 'UMY', nama_manajer: 'M' },
+    })).data.id;
+  const a = await mkTim('Alfa', 'ALF');
+  const b = await mkTim('Beta', 'BET');
+  // tim dari turnamen lain
+  let r = await call('POST', '/api/turnamen', {
+    token: t, body: { nama: `Lain ${stamp}`, cabang: 'Voli', lokasi: 'X', tanggal_mulai: '2026-12-10', tanggal_selesai: '2026-12-11' },
+  });
+  const lain = await mkTim('Gamma', 'GAM', r.data.id);
+  const base = { tim_a_id: a, tim_b_id: b, jadwal: '2026-12-12 09:00', lokasi: 'GOR', putaran: 1 };
+  const url = `/api/turnamen/${ctx.turnamenId}/pertandingan`;
+
+  r = await call('POST', url, { token: ctx.peserta.access_token, body: base });
+  assert.equal(r.status, 403); // peserta tidak boleh menambah
+  r = await call('POST', url, { token: t, body: { ...base, tim_b_id: a } });
+  assert.equal(r.status, 400); // tim sama
+  r = await call('POST', url, { token: t, body: { ...base, tim_b_id: lain } });
+  assert.equal(r.status, 400); // tim beda turnamen
+  r = await call('POST', url, { token: t, body: { ...base, jadwal: 'besok' } });
+  assert.equal(r.status, 400);
+  r = await call('POST', url, { token: t, body: { ...base, putaran: 0 } });
+  assert.equal(r.status, 400);
+  r = await call('POST', url, { token: t, body: { ...base, skor_a: 1, skor_b: 0 } });
+  assert.equal(r.status, 400); // terjadwal harus tanpa skor
+  r = await call('POST', url, { token: t, body: { ...base, status: 'selesai', skor_a: 2 } });
+  assert.equal(r.status, 400); // selesai wajib kedua skor
+  r = await call('POST', url, { token: t, body: { ...base, status: 'selesai', skor_a: -1, skor_b: 0 } });
+  assert.equal(r.status, 400);
+
+  r = await call('POST', url, { token: t, body: base });
+  assert.equal(r.status, 201);
+  assert.equal(r.data.status, 'terjadwal');
+  assert.equal(r.data.skor_a, null);
+  assert.equal(r.data.jadwal, '2026-12-12 09:00');
+  const awal = r.data.id;
+  r = await call('POST', url, { token: t, body: { ...base, jadwal: '2026-12-11 15:30', putaran: 2 } });
+  assert.equal(r.status, 201);
+
+  r = await call('GET', url, { token: ctx.peserta.access_token });
+  assert.deepEqual(r.data.map((p) => p.jadwal), ['2026-12-11 15:30', '2026-12-12 09:00']); // urut jadwal
+  r = await call('GET', `${url}?q=bet`, { token: ctx.peserta.access_token });
+  assert.equal(r.data.length, 2);
+  r = await call('GET', `${url}?q=zzz`, { token: ctx.peserta.access_token });
+  assert.equal(r.data.length, 0);
+  r = await call('GET', `${url}?status=selesai`, { token: ctx.peserta.access_token });
+  assert.equal(r.data.length, 0);
+  r = await call('GET', `${url}?status=lain`, { token: ctx.peserta.access_token });
+  assert.equal(r.status, 400);
+
+  // isi skor, lalu koreksi (REQ-PTD-5)
+  r = await call('PUT', `/api/pertandingan/${awal}`, { token: t, body: { ...base, status: 'selesai', skor_a: 3, skor_b: 1 } });
+  assert.equal(r.status, 200);
+  assert.equal(r.data.skor_a, 3);
+  r = await call('PUT', `/api/pertandingan/${awal}`, { token: t, body: { ...base, status: 'selesai', skor_a: 3, skor_b: 2 } });
+  assert.equal(r.data.skor_b, 2);
+  r = await call('GET', `/api/pertandingan/${awal}`, { token: ctx.peserta.access_token });
+  assert.equal(r.data.tim_a_nama, 'Alfa');
+  assert.equal(r.data.skor_a, 3);
+  r = await call('GET', `${url}?status=selesai`, { token: ctx.peserta.access_token });
+  assert.equal(r.data.length, 1);
+  // ditunda mengosongkan skor
+  r = await call('PUT', `/api/pertandingan/${awal}`, { token: t, body: { ...base, status: 'ditunda' } });
+  assert.equal(r.data.skor_a, null);
+
+  // hak akses: peserta dan panitia lain tidak boleh mengubah atau menghapus
+  r = await call('PUT', `/api/pertandingan/${awal}`, { token: ctx.peserta.access_token, body: base });
+  assert.equal(r.status, 403);
+  r = await call('DELETE', `/api/pertandingan/${awal}`, { token: ctx.peserta.access_token });
+  assert.equal(r.status, 403);
+
+  // tim yang sudah punya pertandingan tidak boleh dihapus (REQ-TIM-5)
+  r = await call('DELETE', `/api/tim/${a}`, { token: t });
+  assert.equal(r.status, 409);
+
+  r = await call('DELETE', `/api/pertandingan/${awal}`, { token: t });
+  assert.equal(r.status, 200);
+  r = await call('GET', `/api/pertandingan/${awal}`, { token: t });
+  assert.equal(r.status, 404);
+  r = await call('GET', `/api/turnamen/${ctx.turnamenId}`, { token: t });
+  assert.equal(r.data.jumlah_pertandingan, 1);
+});
+
 test('hapus turnamen', async () => {
   const r = await call('DELETE', `/api/turnamen/${ctx.turnamenId}`, { token: ctx.panitia.access_token });
   assert.equal(r.status, 200);
