@@ -32,4 +32,13 @@ async function assertOwnsPemain(pemainId, userId) {
   if (rows[0].panitia_id !== userId) throw forbidden();
 }
 
-module.exports = { assertOwnsTurnamen, assertOwnsTim, assertOwnsPemain, missing };
+async function assertOwnsPertandingan(pertandinganId, userId) {
+  const [rows] = await db.query(
+    'SELECT t.panitia_id FROM pertandingan p JOIN turnamen t ON t.id = p.turnamen_id WHERE p.id = ?',
+    [pertandinganId]
+  );
+  if (!rows.length) throw missing('Pertandingan');
+  if (rows[0].panitia_id !== userId) throw forbidden();
+}
+
+module.exports = { assertOwnsTurnamen, assertOwnsTim, assertOwnsPemain, assertOwnsPertandingan, missing };
