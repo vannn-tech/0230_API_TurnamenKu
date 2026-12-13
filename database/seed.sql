@@ -21,3 +21,9 @@ INSERT INTO pemain (tim_id, nama, nomor_punggung, posisi, aktif) VALUES
  (1, 'Candra Wijaya', 7, 'Flank', 1),
  (2, 'Dimas Prakoso', 9, 'Pivot', 1),
  (2, 'Eko Susanto',   1, 'Kiper', 1);
+
+INSERT INTO pertandingan (turnamen_id, tim_a_id, tim_b_id, jadwal, lokasi, putaran, skor_a, skor_b, status) VALUES
+ (1, 1, 2, '2026-12-10 08:00:00', 'GOR UMY, Bantul', 1, 3, 1,    'selesai'),
+ (1, 3, 4, '2026-12-10 10:00:00', 'GOR UMY, Bantul', 1, 2, 2,    'selesai'),
+ (1, 1, 3, '2026-12-14 08:00:00', 'GOR UMY, Bantul', 2, NULL, NULL, 'terjadwal'),
+ (1, 2, 4, '2026-12-14 10:00:00', 'GOR UMY, Bantul', 2, NULL, NULL, 'ditunda');
