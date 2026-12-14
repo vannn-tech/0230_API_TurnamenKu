@@ -61,27 +61,27 @@ Akun contoh dari `seed.sql` (password `password123`): `panitia@turnamenku.test` 
 
 Berikut adalah linimasa pengembangan API TurnamenKu yang direkonstruksi berdasarkan riwayat git commit:
 
-### 📅 Minggu 1 - Pertemuan 9 (7 Desember 2026)
+### 📅 Minggu 1 - Pertemuan 9 (03 Desember 2026 - 10 Desember 2026)
 
 - **Inisialisasi dan Setup Lingkungan** (`6b0da84`): Setup project Express, konfigurasi `.gitignore` dan `.env.example`.
 - **Skema Basis Data** (`8de9d35`): Tabel pengguna, turnamen, tim, pemain, pertandingan, pengumuman, dan refresh token.
 - **Pondasi Kode** (`e15c1b8`, `ed61a80`): Koneksi MySQL, format respons `{ success, message, data }`, penanganan error, dan helper validasi input.
 
-### 📅 Minggu 2 - Pertemuan 10 (7 Desember 2026)
+### 📅 Minggu 2 - Pertemuan 10 (03 Desember 2026 - 10 Desember 2026)
 
 - **Autentikasi dan Hak Akses** (`3d90115`, `955dcd5`): Register, login, refresh token yang diganti setiap dipakai, logout, serta pembatasan akses berdasarkan peran panitia dan peserta.
 
-### 📅 Minggu 3 - Pertemuan 11 (7 Desember 2026)
+### 📅 Minggu 3 - Pertemuan 11 (03 Desember 2026 - 10 Desember 2026)
 
 - **CRUDS Turnamen** (`bb7031d`, `161be83`): Daftar dengan pencarian, filter status, dan paginasi, detail, tambah, ubah, hapus, dengan pemeriksaan bahwa hanya panitia pemilik yang boleh mengubah.
 
-### 📅 Minggu 4 - Pertemuan 12 (7 Desember 2026)
+### 📅 Minggu 4 - Pertemuan 12 (03 Desember 2026 - 10 Desember 2026)
 
 - **CRUDS Tim dan Pemain** (`8dbfc9e`, `264a12f`): Daftar, cari, tambah, ubah, hapus. Nama tim dan nomor punggung yang duplikat ditolak (409).
 - **Data Uji dan Uji Integrasi** (`7d323c2`, `1505422`): Dua akun contoh, satu turnamen berisi tim dan pemain, serta uji otomatis `npm test`.
 - **Dokumentasi** (`658e6e7`, `5464ab5`, `74b2620`): README API dan penamaan ulang agar tampil di GitHub.
 
-### 📅 Minggu 5 - Pertemuan 13 (14 Desember 2026)
+### 📅 Minggu 5 - Pertemuan 13 (10 Desember 2026 - 17 Desember 2026)
 
 - **Pertandingan dan Input Skor** (`7906480`, `786f6e3`, `08235fd`): Daftar dengan pencarian nama tim dan filter status, tambah, detail, ubah, hapus. Tim A dan B harus berbeda dan dari turnamen yang sama, skor wajib berdua saat status `selesai` dan harus kosong saat `terjadwal` atau `ditunda`.
 - **Pengujian dan Data Uji** (`d62cc58`, `5068939`): Tes otomatis untuk validasi, hak akses, urutan jadwal, dan koreksi skor, serta empat pertandingan contoh.
