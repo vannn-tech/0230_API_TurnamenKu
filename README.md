@@ -85,7 +85,7 @@ Berikut adalah linimasa pengembangan API TurnamenKu yang direkonstruksi berdasar
 
 - **Pertandingan dan Input Skor** (`7906480`, `786f6e3`, `08235fd`): Daftar dengan pencarian nama tim dan filter status, tambah, detail, ubah, hapus. Tim A dan B harus berbeda dan dari turnamen yang sama, skor wajib berdua saat status `selesai` dan harus kosong saat `terjadwal` atau `ditunda`.
 - **Pengujian dan Data Uji** (`d62cc58`, `5068939`): Tes otomatis untuk validasi, hak akses, urutan jadwal, dan koreksi skor, serta empat pertandingan contoh.
-- **Dokumentasi** (`belum ada`): Pembaruan README.
+- **Dokumentasi** (`abc18b3`): Pembaruan README.
 
 ### 🗓️ Rencana
 
